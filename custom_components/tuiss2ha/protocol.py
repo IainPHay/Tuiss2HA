@@ -70,3 +70,28 @@ def build_timestamp_command(now: datetime.datetime) -> bytes:
         f"{now.day:02x}{now.hour:02x}{now.minute:02x}{now.second:02x}"
     )
     return bytes.fromhex(timestamp_hex)
+
+
+
+def parse_ts5001_battery(
+    local_name: str | None, address: str, manufacturer_data: dict[int, bytes]
+) -> bool | None:
+    """Return the observed low-battery flag for a recognised TS5001 packet.
+
+    Only the 12-byte format verified on hardware is supported. Unknown values
+    leave the existing battery state unchanged.
+    """
+    if local_name != "TS5001":
+        return None
+    data = manufacturer_data.get(89)
+    if data is None or len(data) != 12:
+        return None
+    try:
+        address_bytes = bytes.fromhex(address.replace(":", ""))
+    except ValueError:
+        return None
+    if len(address_bytes) != 6 or data[:6] != address_bytes:
+        return None
+    if data[6:10] != bytes.fromhex("11 22 07 02") or data[11] != 1:
+        return None
+    return {1: False, 2: True}.get(data[10])
