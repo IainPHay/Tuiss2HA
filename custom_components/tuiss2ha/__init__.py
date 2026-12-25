@@ -208,6 +208,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         hub.blinds[0]._ble_device = service_info.device
         if adv := service_info.advertisement:
             hub.blinds[0].set_rssi(adv.rssi)
+            hub.blinds[0].update_advertised_battery(
+                adv.local_name, adv.manufacturer_data
+            )
 
     entry.async_on_unload(
         async_register_callback(
@@ -430,3 +433,4 @@ def _async_register_preset_services(hass: HomeAssistant) -> None:
     hass.services.async_register(
         DOMAIN, SERVICE_APPLY_PRESET, _handle_apply_preset, schema=APPLY_PRESET_SCHEMA
     )
+
