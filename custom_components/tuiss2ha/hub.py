@@ -46,6 +46,7 @@ from .protocol import (
     create_timer_command,
     hex_convert,
     split_data,
+    parse_ts5001_battery,
 )
 from .timers import TuissTimersMixin
 
@@ -154,6 +155,16 @@ class TuissBlind(TuissLimitsMixin, TuissTimersMixin, TuissPresetsMixin):
         if self._rssi == rssi:
             return
         self._rssi = rssi
+        self.publish_updates()
+
+    def update_advertised_battery(
+        self, local_name: str | None, manufacturer_data: dict[int, bytes]
+    ) -> None:
+        """Update the battery flag from a recognised passive advertisement."""
+        status = parse_ts5001_battery(local_name, self.host, manufacturer_data)
+        if status is None or status == self._battery_status:
+            return
+        self._battery_status = status
         self.publish_updates()
 
     def publish_updates(self) -> None:
@@ -913,3 +924,4 @@ class TuissBlind(TuissLimitsMixin, TuissTimersMixin, TuissPresetsMixin):
         self._current_cover_position = position
         self._moving = 0
         self.publish_updates()
+
