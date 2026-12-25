@@ -107,6 +107,8 @@ action:
 All actions can be run manually from (Developer Tools → Actions) or included in an automation.
 
 ### Battery State ###
+For TS5001 motors, recognised Bluetooth advertisements also update the battery sensor passively. The observed manufacturer ID 89 payload uses byte 10 (zero-based) for the low/normal flag. Other models and unrecognised packets retain the existing battery-check behaviour. The flag does not report charging progress or a percentage.
+
 Tuiss blinds do not provide an accurate battery percentage. Instead, the integration exposes a binary battery state:
 1. **Normal** - battery is good
 2. **Low** - battery needs charging
